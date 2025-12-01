@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Gemini Web Research Agent</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0f172a;
+        --card-bg: #020617;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.15);
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #1f2937;
+        --error: #f97373;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+          sans-serif;
+        background: radial-gradient(circle at top, #1e293b, #020617 50%);
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+
+      .shell {
+        width: 100%;
+        max-width: 720px;
+        background: linear-gradient(145deg, #020617, #020617);
+        border-radius: 1.5rem;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        box-shadow:
+          0 24px 80px rgba(15, 23, 42, 0.9),
+          0 0 0 1px rgba(15, 23, 42, 0.95);
+        overflow: hidden;
+      }
+
+      .header {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: radial-gradient(circle at top left, #0b1120, #020617 55%);
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .logo-orb {
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        background: conic-gradient(
+          from 180deg,
+          #22d3ee,
+          #a855f7,
+          #f97316,
+          #22d3ee
+        );
+        padding: 2px;
+        box-shadow:
+          0 0 26px rgba(56, 189, 248, 0.7),
+          0 0 56px rgba(168, 85, 247, 0.4);
+      }
+
+      .logo-orb-inner {
+        width: 100%;
+        height: 100%;
+        border-radius: inherit;
+        background: radial-gradient(circle at 30% 10%, #f9fafb, #0f172a 70%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #020617;
+      }
+
+      .title-block {
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+      }
+
+      .title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+
+      .subtitle {
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .badge {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        background: rgba(15, 23, 42, 0.9);
+        border-radius: 999px;
+        padding: 0.25rem 0.7rem;
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        color: var(--muted);
+      }
+
+      .body {
+        padding: 1.5rem 1.5rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+
+      label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      textarea {
+        margin-top: 0.35rem;
+        width: 100%;
+        min-height: 96px;
+        max-height: 220px;
+        resize: vertical;
+        border-radius: 0.85rem;
+        border: 1px solid var(--border);
+        padding: 0.85rem 0.9rem;
+        font-size: 0.9rem;
+        background: radial-gradient(circle at top left, #020617, #020617 60%);
+        color: var(--text);
+        outline: none;
+        box-shadow:
+          0 0 0 1px rgba(15, 23, 42, 1),
+          inset 0 0 16px rgba(15, 23, 42, 0.9);
+      }
+
+      textarea:focus {
+        border-color: rgba(56, 189, 248, 0.8);
+        box-shadow:
+          0 0 0 1px rgba(15, 23, 42, 1),
+          0 0 0 1px rgba(56, 189, 248, 0.35),
+          0 0 32px rgba(56, 189, 248, 0.18);
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .hints {
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      .actions {
+        display: flex;
+        gap: 0.65rem;
+      }
+
+      button {
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.55rem 1.15rem;
+      }
+
+      .btn-primary {
+        background: radial-gradient(circle at top left, #38bdf8, #0ea5e9 55%);
+        color: #0b1120;
+        box-shadow:
+          0 18px 36px rgba(56, 189, 248, 0.4),
+          0 0 18px rgba(56, 189, 248, 0.8);
+      }
+
+      .btn-primary:disabled {
+        opacity: 0.6;
+        cursor: wait;
+        box-shadow: none;
+      }
+
+      .btn-secondary {
+        background: rgba(15, 23, 42, 0.9);
+        color: var(--muted);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+      }
+
+      .result-card {
+        margin-top: 0.4rem;
+        border-radius: 1rem;
+        background: radial-gradient(circle at top left, #020617, #020617 70%);
+        border: 1px solid rgba(30, 64, 175, 0.7);
+        padding: 0.9rem 1rem;
+        box-shadow:
+          0 18px 60px rgba(15, 23, 42, 1),
+          0 0 0 1px rgba(15, 23, 42, 0.9);
+      }
+
+      .result-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: rgba(129, 140, 248, 0.9);
+      }
+
+      .result-text {
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+        line-height: 1.55;
+        color: var(--text);
+        white-space: pre-wrap;
+      }
+
+      .status-line {
+        font-size: 0.78rem;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 0.4rem;
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--accent);
+        box-shadow: 0 0 12px rgba(56, 189, 248, 0.9);
+      }
+
+      .dot-pulse {
+        animation: pulse 1.5s infinite;
+      }
+
+      .error {
+        color: var(--error);
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.2);
+          opacity: 0.4;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .shell {
+          border-radius: 1.1rem;
+        }
+        .body {
+          padding: 1.2rem 1.2rem 1.1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="header">
+        <div class="header-left">
+          <div class="logo-orb">
+            <div class="logo-orb-inner">G</div>
+          </div>
+          <div class="title-block">
+            <div class="title">Gemini Web Research Agent</div>
+            <div class="subtitle">Enter any topic, get ~150 words from the web.</div>
+          </div>
+        </div>
+        <div class="badge">Python · FastAPI · Gemini</div>
+      </header>
+
+      <section class="body">
+        <div>
+          <label for="prompt">Prompt</label>
+          <textarea
+            id="prompt"
+            placeholder="e.g. Explain the latest breakthroughs in quantum computing in simple terms."
+          ></textarea>
+        </div>
+
+        <div class="row">
+          <div class="hints">
+            Try topics like:
+            <strong>“AI safety in 2025”</strong>,
+            <strong>“LLM agents on the web”</strong>, or
+            <strong>“climate tech startups in Europe”</strong>.
+          </div>
+          <div class="actions">
+            <button class="btn-secondary" type="button" id="clear-btn">
+              Clear
+            </button>
+            <button class="btn-primary" type="button" id="run-btn">
+              <span id="run-label">Run agent</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="result-card">
+            <div class="result-label">Agent summary (~150 words)</div>
+            <div id="result" class="result-text">
+              The summary will appear here once the agent has finished surfing the
+              web.
+            </div>
+          </div>
+          <div class="status-line">
+            <span class="dot" id="status-dot"></span>
+            <span id="status-text">Idle · ready for your prompt.</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const runBtn = document.getElementById("run-btn");
+      const runLabel = document.getElementById("run-label");
+      const clearBtn = document.getElementById("clear-btn");
+      const promptInput = document.getElementById("prompt");
+      const resultBox = document.getElementById("result");
+      const statusDot = document.getElementById("status-dot");
+      const statusText = document.getElementById("status-text");
+
+      const API_BASE = window.location.origin; // same host/port as backend
+
+      function setLoading(isLoading, message) {
+        if (isLoading) {
+          runBtn.disabled = true;
+          runLabel.textContent = "Running…";
+          statusDot.classList.add("dot-pulse");
+          statusText.textContent =
+            message || "Agent is researching your topic on the web…";
+        } else {
+          runBtn.disabled = false;
+          runLabel.textContent = "Run agent";
+          statusDot.classList.remove("dot-pulse");
+          statusText.textContent = message || "Idle · ready for your prompt.";
+        }
+      }
+
+      async function runAgent() {
+        const prompt = promptInput.value.trim();
+        if (!prompt) {
+          statusText.textContent = "Please enter a prompt first.";
+          return;
+        }
+
+        setLoading(true);
+        resultBox.textContent = "";
+
+        try {
+          const res = await fetch(`${API_BASE}/api/summarize`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ prompt }),
+          });
+
+          if (!res.ok) {
+            const payload = await res.json().catch(() => ({}));
+            const detail =
+              payload.detail || `Request failed with status ${res.status}`;
+            throw new Error(detail);
+          }
+
+          const data = await res.json();
+          resultBox.textContent = data.summary || "(No summary returned.)";
+          setLoading(false, "Done · you can refine your prompt and run again.");
+        } catch (err) {
+          console.error(err);
+          resultBox.textContent =
+            "There was an error running the agent. Check the console and backend logs.";
+          statusText.textContent = `Error: ${
+            err?.message || "Unknown error"
+          }`;
+          statusText.classList.add("error");
+          setTimeout(() => {
+            statusText.classList.remove("error");
+          }, 4000);
+          setLoading(false, "Idle · fix the error and try again.");
+        }
+      }
+
+      runBtn.addEventListener("click", runAgent);
+      clearBtn.addEventListener("click", () => {
+        promptInput.value = "";
+        resultBox.textContent =
+          "The summary will appear here once the agent has finished surfing the web.";
+        statusText.textContent = "Idle · ready for your prompt.";
+      });
+
+      promptInput.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+          runAgent();
+        }
+      });
+    </script>
+  </body>
+</html>
+
+
